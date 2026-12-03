@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>嘉立创FA 直线电机智能选型系统 Demo V1.0</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#172033;--muted:#68758a;--line:#e3e9f1;
+  --blue:#1769d2;--blue2:#eaf3ff;--green:#16845b;--greenbg:#eaf8f1;
+  --orange:#b86b0a;--orangebg:#fff5e6;--red:#c0393b;--redbg:#fff0f0;
+  --shadow:0 8px 24px rgba(31,55,88,.07);--radius:15px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Microsoft YaHei","PingFang SC",Arial,sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#123c79,#1769d2 62%,#3389e8);color:#fff;padding:25px 22px 23px}
+.head-inner{max-width:1200px;margin:auto}
+.eyebrow{font-size:12px;letter-spacing:1.2px;opacity:.82}
+h1{font-size:26px;margin:7px 0 5px;letter-spacing:.2px}
+header p{margin:0;max-width:850px;color:#e8f2ff;font-size:14px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.version{border:1px solid rgba(255,255,255,.38);border-radius:20px;padding:5px 11px;font-size:12px;background:rgba(255,255,255,.1)}
+main{max-width:1200px;margin:22px auto;padding:0 16px 42px}
+.notice{background:#fff9e9;border:1px solid #f1d89f;border-radius:12px;padding:12px 15px;color:#684914;font-size:13px;margin-bottom:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:#fff;color:#43516a;padding:10px 15px;border-radius:10px;font-weight:650;cursor:pointer}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(320px,410px) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:12px;margin:0 0 15px}
+.section-title{font-size:13px;font-weight:750;color:#33415a;margin:17px 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:650;color:#4d5b70;margin-bottom:5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #d8e0eb;border-radius:9px;background:#fff;color:var(--ink);font-size:14px;outline:none}
+input:focus,select:focus{border-color:#6ca4eb;box-shadow:0 0 0 3px rgba(23,105,210,.1)}
+.unit{position:relative}.unit input{padding-right:48px}.unit span{position:absolute;right:11px;top:10px;color:#8290a3;font-size:12px;pointer-events:none}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.inline-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#4e5d73;margin-top:10px}
+.inline-check input{width:auto;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:white}.secondary{background:#edf2f8;color:#34445d}.outline{background:#fff;color:#34445d;border:1px solid var(--line)}
+button:hover{filter:brightness(.97)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0 15px}
+.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:11px}
+.metric .k{font-size:11px;color:var(--muted)}.metric .v{font-size:19px;font-weight:800;margin-top:3px}.metric .u{font-size:11px;color:var(--muted);font-weight:500}
+.status{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750}
+.pass{background:var(--greenbg);color:var(--green)}.warn{background:var(--orangebg);color:var(--orange)}.fail{background:var(--redbg);color:var(--red)}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}
+.product.recommended{border:1.5px solid #49a77d;background:#fbfffd}
+.product h3{margin:0;font-size:15px}.product .type{font-size:11px;color:var(--muted);margin:2px 0 9px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.spec{background:#f7f9fc;border-radius:7px;padding:7px}.spec small{display:block;color:var(--muted);font-size:10px}.spec b{font-size:13px}
+.checks{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.check-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:3px 0;color:#536177}
+.check-row strong{font-weight:700}
+.note{font-size:11px;color:var(--muted);margin-top:9px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f5f8fc;color:#526078;font-weight:750}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+details{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;font-size:13px}
+.formula{background:#f7f9fc;border-radius:9px;padding:11px;font-family:Consolas,monospace;font-size:12px;overflow:auto}
+.empty{border:1px dashed #cbd5e1;border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.small-muted{font-size:11px;color:var(--muted)}
+.bom{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bom-item{padding:10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.bom-item b{font-size:12px;display:block}.bom-item span{font-size:11px;color:var(--muted)}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){h1{font-size:21px}.form-grid,.product-grid,.bom{grid-template-columns:1fr}.card{padding:14px}.metrics{grid-template-columns:1fr 1fr}}
+@media print{
+ body{background:#fff}.tabs,.actions,.notice button,header .version{display:none!important}
+ main{max-width:none;margin:0;padding:0}.panel{display:block!important}.layout{display:block}
+ .card{box-shadow:none;break-inside:avoid}.product-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="head-inner">
+  <div class="topline">
+   <div class="eyebrow">JLCFA · PRODUCT ENGINEERING DEMO</div>
+   <div class="version">离线演示原型 V1.0</div>
+  </div>
+  <h1>直线电机智能选型系统</h1>
+  <p>从客户工况出发，完成运动参数计算、推力与负载校核、嘉立创FA产品初筛及采购配置建议。</p>
+ </div>
+</header>
+<main>
+ <div class="notice">
+  <b>使用边界：</b>本程序是面试展示用的工程初筛原型，不是嘉立创官方软件。已录入的完整参数来自公开产品手册；未公开或未核实的参数不会自动补造。最终选型必须结合完整推力—速度曲线、热模型、机械安装图、驱动器手册及供应商技术确认。
+ </div>
+ <div class="tabs">
+  <button class="tab active" data-tab="select">① 工况输入与智能选型</button>
+  <button class="tab" data-tab="database">② 产品参数库</button>
+  <button class="tab" data-tab="method">③ 计算模型与使用说明</button>
+ </div>
+
+ <section id="select" class="panel active">
+  <div class="layout">
+   <div>
+    <div class="card">
+     <h2>客户工况输入</h2>
+     <p class="sub">填写设备的实际运动需求。默认参数为演示工况，可直接点击“开始选型”。</p>
+     <div class="section-title">A. 机械与安装条件</div>
+     <div class="form-grid">
+      <div class="field">
+       <label for="orientation">安装方向</label>
+       <select id="orientation">
+        <option value="horizontal">水平安装</option>
+        <option value="side">侧挂安装</option>
+        <option value="vertical">垂直安装（竖直轴）</option>
+       </select>
+      </div>
+      <div class="field">
+       <label for="payload">外部负载质量（含工件/夹具）</label>
+       <div class="unit"><input id="payload" type="number" min="0" step="0.1" value="3"><span>kg</span></div>
+      </div>
+      <div class="field">
+       <label for="movingMass">运动部件总质量（含动子/滑块）</label>
+       <div class="unit"><input id="movingMass" type="number" min="0.1" step="0.1" value="8"><span>kg</span></div>
+       <div class="hint">用于动力学计算；应包含所有随动部件。</div>
+      </div>
+      <div class="field">
+       <label for="stroke">单程有效行程</label>
+       <div class="unit"><input id="stroke" type="number" min="1" step="1" value="300"><span>mm</span></div>
+      </div>
+      <div class="field">
+       <label for="friction">综合运动阻力（估算）</label>
+       <div class="unit"><input id="friction" type="number" min="0" step="0.5" value="10"><span>N</span></div>
+       <div class="hint">可包含导轨摩擦、线缆拖链阻力及工艺外力；需通过实测修正。</div>
+      </div>
+      <div class="field">
+       <label for="precision">要求重复定位精度（允许误差）</label>
+       <div class="unit"><input id="precision" type="number" min="0.1" step="0.1" value="10"><span>μm</span></div>
+       <div class="hint">例如输入10 μm，表示产品重复定位误差应不大于±10 μm。</div>
+      </div>
+     </div>
+
+     <div class="section-title">B. 运动节拍与工况</div>
+     <div class="form-grid">
+      <div class="field">
+       <label for="moveTime">单程运动时间</label>
+       <div class="unit"><input id="moveTime" type="number" min="0.02" step="0.01" value="0.6"><span>s</span></div>
+      </div>
+      <div class="field">
+       <label for="dwell">每端停留时间</label>
+       <div class="unit"><input id="dwell" type="number" min="0" step="0.05" value="0.5"><span>s</span></div>
+      </div>
+      <div class="field">
+       <label for="accRatio">加速时间占单程时间比例</label>
+       <div class="unit"><input id="accRatio" type="number" min="0.1" max="0.5" step="0.01" value="0.25"><span>比例</span></div>
+       <div class="hint">0.5为三角形速度曲线；小于0.5为梯形速度曲线。</div>
+      </div>
+      <div class="field">
+       <label for="safety">推力安全系数</label>
+       <div class="unit"><input id="safety" type="number" min="1" max="2.5" step="0.05" value="1.25"><span>倍</span></div>
+      </div>
+     </div>
+     <label class="inline-check"><input id="brake" type="checkbox">垂直轴停留阶段由机械制动器/平衡机构承担保持力（仅在确有该装置时勾选）</label>
+
+     <div class="actions">
+      <button class="primary" id="calculate">开始智能选型</button>
+      <button class="secondary" id="example">载入演示工况</button>
+      <button class="outline" id="reset">重置</button>
+     </div>
+    </div>
+
+    <div class="card">
+     <h2>本次计算结果</h2>
+     <p class="sub">基于对称往返运动、梯形/三角形速度规划的初步计算。</p>
+     <div id="motionMetrics" class="empty">填写工况后，点击“开始智能选型”。</div>
+     <details>
+      <summary>查看计算过程与主要假设</summary>
+      <div id="calculationDetails" class="note">尚未计算。</div>
+     </details>
+    </div>
+   </div>
+
+   <div>
+    <div class="card">
+     <div class="result-head">
+      <div>
+       <h2>产品匹配结果</h2>
+       <p class="sub">只对关键参数完整的型号执行严格自动初筛。</p>
+      </div>
+      <span id="resultBadge" class="status warn">等待计算</span>
+     </div>
+     <div id="recommendations" class="empty">等待输入工况并计算。系统将校核负载、行程、速度、加速度、峰值推力、持续推力及重复定位精度。</div>
+    </div>
+
+    <div class="card">
+     <h2>建议采购BOM与技术确认项</h2>
+     <p class="sub">根据初筛结果生成配套采购清单。驱动器具体型号必须与电机绕组、反馈接口及通信方式核对。</p>
+     <div id="bom" class="empty">选型完成后生成。</div>
+    </div>
+
+    <div class="card">
+     <h2>产品资料与下一步操作</h2>
+     <div class="actions">
+      <button class="secondary" id="export">导出选型报告（TXT）</button>
+      <button class="outline" id="print">打印 / 保存为PDF</button>
+      <a class="tab" style="display:inline-block" href="https://www.jlcfa.com/catalog/B/B20" target="_blank" rel="noopener">打开嘉立创FA直线电机目录 ↗</a>
+     </div>
+     <p class="note">报告包含工况、运动计算、候选产品、未通过原因及技术确认清单。不会自动下单，也不会替代供应商最终确认。</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="database" class="panel">
+  <div class="card">
+   <h2>已录入产品参数</h2>
+   <p class="sub">完整参数型号可参与自动初筛；部分型号仅展示官网公开字段，因缺少峰值推力、速度或加速度等关键参数，暂不进入严格推荐。</p>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>型号</th><th>结构</th><th>水平最大负载</th><th>持续推力</th><th>峰值推力</th><th>最高速度</th><th>最大加速度</th><th>重复定位精度</th><th>底座宽度</th><th>数据状态</th></tr></thead>
+     <tbody id="productTable"></tbody>
+    </table>
+   </div>
+   <p class="note">注意：产品目录中“分辨率1 μm”不等于“重复定位精度±1 μm”。程序分别记录这两个指标。</p>
+  </div>
+  <div class="card">
+   <h2>产品数据来源</h2>
+   <ul class="note">
+    <li>BDM-LA82产品手册：<a href="https://static.jlcfa.com/Serial/B20/BDM-LA82/234215719237640194.pdf" target="_blank" rel="noopener">打开PDF</a></li>
+    <li>BDM-LB115产品手册：<a href="https://static.jlcfa.com/Serial/B20/BDM-LB115/254456280831414273.pdf" target="_blank" rel="noopener">打开PDF</a></li>
+    <li>嘉立创FA直线电机模组目录：<a href="https://www.jlcfa.com/catalog/B/B20" target="_blank" rel="noopener">打开商城目录</a></li>
+   </ul>
+   <div class="notice" style="margin:10px 0 0">
+    当前严格推荐库只录入两款可从公开手册中核对到持续推力、峰值推力、速度、加速度、负载及重复定位精度的型号。其他型号后续应补齐完整数据后再开放自动推荐。
+   </div>
+  </div>
+ </section>
+
+ <section id="method" class="panel">
+  <div class="card">
+   <h2>计算模型说明</h2>
+   <p class="sub">本原型用于产品初筛，采用可解释的工程计算，不使用黑箱推荐。</p>
+   <div class="section-title">1. 运动规划</div>
+   <div class="formula">
+    加速时间：tₐ = rT<br>
+    匀速时间：tᶜ = T − 2tₐ<br>
+    峰值速度：vₘₐₓ = s / (T − tₐ)<br>
+    加速度：a = s / [tₐ(T − tₐ)]
+   </div>
+   <div class="section-title">2. 推力计算</div>
+   <div class="formula">
+    水平轴：Fₘ = m·a + Fᵣ（按运动方向及加减速阶段取符号）<br>
+    垂直轴：Fₘ = m·a + Fᵣ + m·g（向上为正方向）<br>
+    往返循环：Fₚₑₐₖ = max(|Fᵢ|)<br>
+    均方根推力：Fᵣₘₛ = √[Σ(Fᵢ²·tᵢ) / Σtᵢ]
+   </div>
+   <div class="section-title">3. 电流估算</div>
+   <div class="formula">
+    Iₚₑₐₖ = Fₚₑₐₖ,req / Kf<br>
+    Iᵣₘₛ = Fᵣₘₛ,req / Kf
+   </div>
+   <div class="section-title">4. 产品硬约束</div>
+   <ul class="note">
+    <li>外部负载不得超过对应安装方向的公开最大负载。</li>
+    <li>需求行程不得超过可选型号的有效行程。</li>
+    <li>计算速度和加速度不得超过产品手册标称上限。</li>
+    <li>需求峰值推力和持续推力分别不得超过产品对应额定值。</li>
+    <li>产品重复定位精度应满足客户允许误差要求。</li>
+    <li>垂直安装如果没有公开的垂直负载数据，必须转人工复核。</li>
+   </ul>
+   <div class="section-title">5. 当前模型边界</div>
+   <ul class="note">
+    <li>假设单轴、对称往返、恒定阻力，采用梯形或三角形速度曲线；未考虑S曲线 jerk 限制。</li>
+    <li>未建立完整的推力—速度曲线和母线电压限制模型；标称最高速度不能替代高速区推力校核。</li>
+    <li>未建立热网络模型，RMS推力仅作为初筛指标，不能替代厂家热平衡与工作制校核。</li>
+    <li>未计算偏载力矩、导轨寿命、结构模态、安装平面度、气隙及电缆拖链动态阻力。</li>
+    <li>电流估算基于手册力常数，实际电流定义、峰值持续时间及驱动器控制方式必须与厂家资料一致。</li>
+   </ul>
+  </div>
+ </section>
+ <footer>嘉立创FA直线电机智能选型系统 · 面试演示原型 V1.0 · 本地浏览器运行，无需安装服务器</footer>
+</main>
+
+<script>
+const products = [
+ {
+  id:"LA82",name:"BDM-LA82",type:"内嵌式 / 单动子 / B15配置",
+  loadH:8,loadSide:6,continuous:52,peak:208,maxSpeed:1.0,maxAccel:9.81,
+  repeat:5,resolution:1,width:82,kf:20.8,continuousCurrent:2.5,peakCurrent:10,
+  maxStroke:1800,strokeStep:60,lengthOffset:214,full:true,
+  source:"BDM-LA82官方产品手册",
+  url:"https://static.jlcfa.com/Serial/B20/BDM-LA82/234215719237640194.pdf"
+ },
+ {
+  id:"LB115",name:"BDM-LB115",type:"外嵌式 / 单动子 / B15配置",
+  loadH:25,loadSide:18,continuous:152,peak:609,maxSpeed:1.5,maxAccel:9.81,
+  repeat:5,resolution:1,width:115,kf:60.9,continuousCurrent:2.5,peakCurrent:10,
+  maxStroke:3600,strokeStep:60,lengthOffset:220,full:true,
+  source:"BDM-LB115官方产品手册",
+  url:"https://static.jlcfa.com/Serial/B20/BDM-LB115/254456280831414273.pdf"
+ }
+];
+const partialProducts = [
+ ["BDM-LA60","内嵌式",5,"—","—","—","—","—",60],
+ ["BDM-LA82B","内嵌式重载",15,"—","—","—","—","—",82],
+ ["BDM-LB95","外嵌式",18,"110.5 N","—","—","—","±5 μm",95],
+ ["BDM-LB95B","外嵌式重载",25,"147 N","—","—","—","±5 μm",95],
+ ["BDM-LB115B","外嵌式重载",35,"203 N","—","—","—","±5 μm",115],
+ ["BDM-LC145","内外嵌式",35,"225.8 N","—","—","—","±5 μm",145],
+ ["BDM-LC145B","内外嵌式重载",45,"337.5 N","—","—","—","±5 μm",145],
+ ["BDM-LMS135A","标准型",8,"65 N","—","—","—","±5 μm",135],
+ ["BDM-LMS135B","标准型",16,"130 N","—","—","—","±5 μm",135],
+ ["BDM-LMS135C","标准型",23,"194 N","—","—","—","±5 μm",135],
+ ["BDM-LMS135D","标准型",32,"259 N","—","—","—","±5 μm",135],
+ ["BDM-LMS170B","标准型",25,"217 N","—","—","—","±5 μm",170],
+ ["BDM-LMS170C","标准型",36,"323 N","—","—","—","±5 μm",170],
+ ["BDM-LMS170D","标准型",48,"431 N","—","—","—","±5 μm",170],
+ ["BDM-LMS220C","标准型",81,"693 N","—","—","—","±5 μm",220],
+ ["BDM-LMS220D","标准型",108,"924 N","—","—","—","±5 μm",220],
+ ["BDM-LMS220F","标准型",161,"1385 N","—","—","—","±5 μm",220]
+];
+let lastResult=null;
+
+function val(id){return Number(document.getElementById(id).value)}
+function fmt(n,d=2){return Number(n).toLocaleString("zh-CN",{maximumFractionDigits:d,minimumFractionDigits:d})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function readInputs(){
+ const x={
+  orientation:document.getElementById("orientation").value,
+  payload:val("payload"),mass:val("movingMass"),stroke:val("stroke")/1000,
+  moveTime:val("moveTime"),dwell:val("dwell"),ratio:val("accRatio"),
+  friction:val("friction"),precision:val("precision"),safety:val("safety"),
+  brake:document.getElementById("brake").checked
+ };
+ const nums=[x.payload,x.mass,x.stroke,x.moveTime,x.dwell,x.ratio,x.friction,x.precision,x.safety];
+ if(nums.some(n=>!Number.isFinite(n)) || x.payload<0 || x.mass<=0 || x.stroke<=0 || x.moveTime<=0 || x.dwell<0 || x.ratio<0.1 || x.ratio>0.5 || x.friction<0 || x.precision<=0 || x.safety<1 || x.safety>2.5) throw new Error("请检查输入：质量、行程、时间、精度及安全系数必须为有效正数；加速时间比例应在0.10至0.50之间。");
+ if(x.mass<x.payload) throw new Error("运动部件总质量不能小于外部负载质量。");
+ if(x.orientation==="vertical" && x.brake===false) x.holdForce=x.mass*9.80665;
+ else x.holdForce=0;
+ return x;
+}
+function calculateMotion(x){
+ const s=x.stroke,T=x.moveTime,ta=x.ratio*T,tc=T-2*ta;
+ if(tc < -1e-9) throw new Error("加速时间比例不能超过0.50。");
+ const a=s/(ta*(T-ta));
+ const vmax=a*ta;
+ const g=x.orientation==="vertical"?9.80665:0;
+ const totalTime=2*(T+x.dwell);
+ const segs=[];
+ let peakF=0,peakP=0,sumF2t=0;
+ function addMove(dir){
+  const parts=[
+   {name:dir===1?"正向加速":"反向加速",t:ta,acc:dir*a,vel:vmax*dir,velStart:0},
+   {name:dir===1?"正向匀速":"反向匀速",t:tc,acc:0,vel:vmax*dir,velStart:vmax*dir},
+   {name:dir===1?"正向减速":"反向减速",t:ta,acc:-dir*a,vel:vmax*dir,velStart:vmax*dir}
+  ];
+  parts.forEach(p=>{
+   if(p.t<=0)return;
+   const F=x.mass*p.acc+dir*x.friction+x.mass*g;
+   const power=Math.abs(F*p.vel);
+   segs.push({name:p.name,t:p.t,F,vel:p.vel,power});
+   peakF=Math.max(peakF,Math.abs(F));
+   peakP=Math.max(peakP,power);
+   sumF2t+=F*F*p.t;
+  });
+ }
+ addMove(1);
+ if(x.dwell>0){
+  segs.push({name:"正向停留",t:x.dwell,F:x.holdForce,vel:0,power:0});
+  sumF2t+=x.holdForce*x.holdForce*x.dwell;
+  peakF=Math.max(peakF,Math.abs(x.holdForce));
+ }
+ addMove(-1);
+ if(x.dwell>0){
+  segs.push({name:"反向停留",t:x.dwell,F:x.holdForce,vel:0,power:0});
+  sumF2t+=x.holdForce*x.holdForce*x.dwell;
+  peakF=Math.max(peakF,Math.abs(x.holdForce));
+ }
+ const rms=Math.sqrt(sumF2t/totalTime);
+ return {ta,tc,a,vmax,totalTime,peakF,rms,peakP,segments:segs,peakReq:peakF*x.safety,rmsReq:rms*x.safety,peakCurrent:null,rmsCurrent:null};
+}
+function availableStroke(p,requestedMm){
+ const n=Math.ceil(requestedMm/p.strokeStep);
+ const s=n*p.strokeStep;
+ if(s>p.maxStroke)return null;
+ return {stroke:s,length:s+p.lengthOffset};
+}
+function evaluateProduct(p,x,m){
+ const reasons=[],checks=[];
+ const travel=availableStroke(p,x.stroke*1000);
+ const loadLimit=x.orientation==="horizontal"?p.loadH:(x.orientation==="side"?p.loadSide:null);
+ const forceCurrentPeak=m.peakReq/p.kf;
+ const forceCurrentRms=m.rmsReq/p.kf;
+ const add=(name,ok,detail)=>{checks.push({name,ok,detail});if(!ok)reasons.push(name+"："+detail)};
+ if(loadLimit===null){
+  checks.push({name:"安装方向负载校核",ok:null,detail:"公开手册未给出该型号垂直安装最大负载，需厂家人工确认"});
+ }else add("外部负载",x.payload<=loadLimit,`${fmt(x.payload,1)} kg / 允许 ${fmt(loadLimit,1)} kg`);
+ add("有效行程",!!travel,travel?`需求 ${fmt(x.stroke*1000,0)} mm / 选配行程 ${travel.stroke} mm`:`需求 ${fmt(x.stroke*1000,0)} mm，超过该系列公开行程范围`);
+ add("峰值推力",m.peakReq<=p.peak,`需求 ${fmt(m.peakReq,1)} N / 标称 ${p.peak} N`);
+ add("持续推力",m.rmsReq<=p.continuous,`需求 ${fmt(m.rmsReq,1)} N / 标称 ${p.continuous} N`);
+ add("最高速度",m.vmax<=p.maxSpeed,`需求 ${fmt(m.vmax,3)} m/s / 标称 ${p.maxSpeed} m/s`);
+ add("最大加速度",m.a<=p.maxAccel,`需求 ${fmt(m.a,2)} m/s² / 标称 ${fmt(p.maxAccel,2)} m/s²`);
+ add("重复定位精度",p.repeat<=x.precision,`产品标称 ±${p.repeat} μm / 客户允许 ±${fmt(x.precision,1)} μm`);
+ add("峰值电流",forceCurrentPeak<=p.peakCurrent,`估算 ${fmt(forceCurrentPeak,2)} Arms / 标称 ${p.peakCurrent} Arms`);
+ add("连续电流",forceCurrentRms<=p.continuousCurrent,`估算 ${fmt(forceCurrentRms,2)} Arms / 标称 ${p.continuousCurrent} Arms`);
+ const all=checks.every(c=>c.ok!==false);
+ const manual=x.orientation==="vertical";
+ return {p,checks,reasons,travel,forceCurrentPeak,forceCurrentRms,pass:all&&!manual,manual:all&&manual,all};
+}
+function renderMetrics(x,m){
+ const labels=[
+  ["峰值速度",fmt(m.vmax,3),"m/s"],
+  ["最大加速度",fmt(m.a,2),"m/s²"],
+  ["峰值推力（含裕量）",fmt(m.peakReq,1),"N"],
+  ["持续推力需求（含裕量）",fmt(m.rmsReq,1),"N"],
+  ["循环周期",fmt(m.totalTime,2),"s"]
+ ];
+ document.getElementById("motionMetrics").innerHTML='<div class="metrics">'+labels.map(a=>`<div class="metric"><div class="k">${a[0]}</div><div class="v">${a[1]} <span class="u">${a[2]}</span></div></div>`).join("")+'</div>';
+ const seg=m.segments.map(s=>`<tr><td>${s.name}</td><td>${fmt(s.t,3)}</td><td>${fmt(s.F,2)}</td><td>${fmt(s.vel,3)}</td><td>${fmt(s.power,2)}</td></tr>`).join("");
+ document.getElementById("calculationDetails").innerHTML=`
+ <p>单程行程 s = ${fmt(x.stroke*1000,1)} mm；单程时间 T = ${fmt(x.moveTime,3)} s；加速比例 r = ${fmt(x.ratio,2)}。</p>
+ <div class="formula">tₐ=${fmt(m.ta,4)} s；tᶜ=${fmt(m.tc,4)} s；a=${fmt(m.a,4)} m/s²；vmax=${fmt(m.vmax,4)} m/s</div>
+ <p>运动部件总质量 m=${fmt(x.mass,2)} kg；综合阻力=${fmt(x.friction,2)} N；推力安全系数=${fmt(x.safety,2)}。</p>
+ <div class="table-wrap"><table><thead><tr><th>运动阶段</th><th>持续时间(s)</th><th>电机推力(N)</th><th>速度(m/s)</th><th>机械功率(W)</th></tr></thead><tbody>${seg}</tbody></table></div>
+ <p>循环峰值推力=${fmt(m.peakF,2)} N；循环均方根推力=${fmt(m.rms,2)} N；含安全系数后的峰值需求=${fmt(m.peakReq,2)} N，持续需求=${fmt(m.rmsReq,2)} N。</p>
+ <p>注意：该模型使用恒定阻力近似，且未进行完整的推力—速度、热平衡及结构校核。</p>`;
+}
+function renderProducts(x,m){
+ const results=products.map(p=>evaluateProduct(p,x,m));
+ results.sort((a,b)=>{
+  if(a.pass!==b.pass)return a.pass?-1:1;
+  if(a.manual!==b.manual)return a.manual?1:-1;
+  return a.p.width-b.p.width;
+ });
+ const passes=results.filter(r=>r.pass);
+ const manuals=results.filter(r=>r.manual);
+ document.getElementById("resultBadge").className="status "+(passes.length?"pass":manuals.length?"warn":"fail");
+ document.getElementById("resultBadge").textContent=passes.length?`${passes.length} 款通过初筛`:manuals.length?"需要人工复核":"暂无完全匹配型号";
+ document.getElementById("recommendations").innerHTML='<div class="product-grid">'+results.map(r=>{
+  const p=r.p,chosen=r.pass;
+  const status=chosen?'<span class="status pass">通过初筛</span>':r.manual?'<span class="status warn">需人工复核</span>':'<span class="status fail">未通过</span>';
+  const rows=r.checks.map(c=>`<div class="check-row"><span>${c.name}</span><strong style="color:${c.ok===null?'#b86b0a':c.ok?'#16845b':'#c0393b'}">${c.ok===null?'待确认':c.ok?'通过':'未通过'}</strong></div>`).join("");
+  const travel=r.travel?`${r.travel.stroke} mm（模组长度约${r.travel.length} mm）`:"无匹配行程";
+  return `<div class="product ${chosen?'recommended':''}">
+   <div class="result-head"><h3>${p.name}</h3>${status}</div>
+   <div class="type">${p.type} · 底座宽度 ${p.width} mm</div>
+   <div class="specs">
+    <div class="spec"><small>持续推力</small><b>${p.continuous} N</b></div>
+    <div class="spec"><small>峰值推力</small><b>${p.peak} N</b></div>
+    <div class="spec"><small>最大水平负载</small><b>${p.loadH} kg</b></div>
+    <div class="spec"><small>最高速度</small><b>${p.maxSpeed} m/s</b></div>
+    <div class="spec"><small>重复定位精度</small><b>±${p.repeat} μm</b></div>
+    <div class="spec"><small>建议行程配置</small><b>${travel}</b></div>
+   </div>
+   <div class="small-muted">推力常数 ${p.kf} N/Arms · 连续/峰值电流 ${p.continuousCurrent}/${p.peakCurrent} Arms</div>
+   <div class="checks">${rows}</div>
+   ${r.reasons.length?`<div class="note" style="color:#a34a16">${r.reasons.join("<br>")}</div>`:(r.manual?"<div class='note' style='color:#a34a16'>除垂直安装负载需人工确认外，其余已录入参数满足初筛条件；请厂家核实竖直安装额定负载、制动及保持方式。</div>":"<div class='note' style='color:#16845b'>当前输入工况满足已录入的公开参数约束；仍需完成厂家最终校核。</div>")}
+   <div class="note"><a href="${p.url}" target="_blank" rel="noopener">查看官方产品手册 ↗</a></div>
+  </div>`;
+ }).join("")+'</div>';
+ const chosen=passes[0]||null;
+ if(chosen) renderBOM(chosen,x,m);
+ else if(manuals[0]) renderBOM(manuals[0],x,m,true);
+ else document.getElementById("bom").innerHTML='<div class="empty">当前没有通过全部硬约束的完整参数型号。请调整工况、扩大产品库，或联系技术人员核实其他型号。</div>';
+ return {results,passes,manuals,chosen};
+}
+function renderBOM(r,x,m,manual=false){
+ const p=r.p;
+ const travel=r.travel;
+ const items=[
+  ["直线电机模组",`${p.name} · 单动子配置`],
+  ["模组长度/有效行程",travel?`建议长度约 ${travel.length} mm，对应有效行程 ${travel.stroke} mm`:"需根据目标行程重新核对"],
+  ["驱动器","按电机B15绕组、连续/峰值电流及反馈接口匹配；具体型号待技术确认"],
+  ["位置反馈","磁栅尺，分辨率1 μm；重复定位精度标称±5 μm"],
+  ["电机与反馈线缆","按控制柜距离选择0.2 m / 3 m / 5 m / 8 m等配置"],
+  ["限位与原点","核对模组限位/原点传感器配置及控制器输入接口"],
+  ["控制器与通信","确认脉冲或总线协议、控制周期、I/O及驱动器兼容性"],
+  ["机械安装件","安装底板、连接板、拖链及紧固件按设备结构定制"]
+ ];
+ document.getElementById("bom").innerHTML=(manual?'<div class="notice">垂直轴公开最大负载数据不足，以下仅为技术沟通清单，不构成自动推荐。</div>':'<div class="notice" style="background:#eaf8f1;border-color:#b8e2cc;color:#176348">当前候选：'+p.name+'。请在下单前完成驱动器、行程配置及安装条件的最终确认。</div>')+'<div class="bom">'+items.map(i=>`<div class="bom-item"><b>${i[0]}</b><span>${i[1]}</span></div>`).join("")+'</div><p class="note">建议配置不是正式采购型号。驱动器、编码器、线缆及限位器必须以对应订单配置和最新手册为准。</p>';
+}
+function run(){
+ try{
+  const x=readInputs(),m=calculateMotion(x);
+  renderMetrics(x,m);
+  const r=renderProducts(x,m);
+  lastResult={x,m,...r,created:new Date().toLocaleString("zh-CN")};
+ }catch(e){alert(e.message)}
+}
+function populateTable(){
+ const full=products.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.type}</td><td>${p.loadH} kg</td><td>${p.continuous} N</td><td>${p.peak} N</td><td>${p.maxSpeed} m/s</td><td>${p.maxAccel.toFixed(2)} m/s²</td><td>±${p.repeat} μm</td><td>${p.width} mm</td><td><span class="status pass">完整初筛参数</span></td></tr>`);
+ const partial=partialProducts.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]} kg</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td><td>${p[6]}</td><td>${p[7]}</td><td>${p[8]} mm</td><td><span class="status warn">参数待补齐</span></td></tr>`);
+ document.getElementById("productTable").innerHTML=full.concat(partial).join("");
+}
+function reportText(){
+ if(!lastResult)return "请先完成一次选型计算。";
+ const {x,m,results,passes,manuals,chosen,created}=lastResult;
+ let s=`嘉立创FA直线电机智能选型报告（演示原型V1.0）\n生成时间：${created}\n\n一、客户工况\n安装方向：${{horizontal:"水平",side:"侧挂",vertical:"垂直"}[x.orientation]}\n外部负载：${x.payload} kg\n运动部件总质量：${x.mass} kg\n单程行程：${(x.stroke*1000).toFixed(1)} mm\n单程时间：${x.moveTime} s\n停留时间：${x.dwell} s/端\n综合阻力：${x.friction} N\n允许重复定位误差：±${x.precision} μm\n安全系数：${x.safety}\n\n二、运动计算\n峰值速度：${m.vmax.toFixed(4)} m/s\n最大加速度：${m.a.toFixed(4)} m/s²\n循环峰值推力：${m.peakF.toFixed(2)} N\n循环RMS推力：${m.rms.toFixed(2)} N\n含安全系数峰值推力需求：${m.peakReq.toFixed(2)} N\n含安全系数持续推力需求：${m.rmsReq.toFixed(2)} N\n\n三、候选产品\n`;
+ results.forEach(r=>{
+  s+=`\n${r.p.name}：${r.pass?"通过初筛":r.manual?"需人工复核":"未通过"}\n`;
+  r.checks.forEach(c=>s+=`- ${c.name}：${c.ok?"通过":"未通过"}；${c.detail}\n`);
+ });
+ s+=`\n四、初步结论\n${chosen?"建议优先进一步核验："+chosen.p.name:manuals.length?"垂直轴需人工复核，不能依据现有公开数据自动确认。":"当前没有通过全部约束的完整参数型号。"}\n\n五、技术边界\n本报告为工程初筛，不替代完整推力—速度曲线、热平衡、结构刚度、导轨寿命、安装精度及驱动器兼容性校核。最终型号及驱动器配置需由供应商技术人员确认。\n\n产品手册：\nBDM-LA82：https://static.jlcfa.com/Serial/B20/BDM-LA82/234215719237640194.pdf\nBDM-LB115：https://static.jlcfa.com/Serial/B20/BDM-LB115/254456280831414273.pdf\n产品目录：https://www.jlcfa.com/catalog/B/B20\n`;
+  return s;
+}
+document.querySelectorAll(".tab").forEach(b=>{
+ if(!b.dataset.tab)return;
+ b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
+ });
+});
+document.getElementById("calculate").addEventListener("click",run);
+document.getElementById("example").addEventListener("click",()=>{
+ document.getElementById("orientation").value="horizontal";
+ document.getElementById("payload").value=3;
+ document.getElementById("movingMass").value=8;
+ document.getElementById("stroke").value=300;
+ document.getElementById("friction").value=10;
+ document.getElementById("precision").value=10;
+ document.getElementById("moveTime").value=.6;
+ document.getElementById("dwell").value=.5;
+ document.getElementById("accRatio").value=.25;
+ document.getElementById("safety").value=1.25;
+ document.getElementById("brake").checked=false;
+ run();
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ document.getElementById("example").click();
+});
+document.getElementById("export").addEventListener("click",()=>{
+ const blob=new Blob([reportText()],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="嘉立创FA直线电机选型报告.txt";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("print").addEventListener("click",()=>window.print());
+populateTable();
+run();
+</script>
+</body>
+</html>
